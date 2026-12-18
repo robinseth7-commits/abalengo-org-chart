@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abalengo Org Chart</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Abalengo Org Chart</h1>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search people…" aria-label="Search people">
+    <div id="search-results" hidden></div>
+  </div>
+  <span id="data-stamp" title="Last successful data sync"></span>
+  <button id="refresh-btn" type="button">Refresh</button>
+  <button id="add-btn" type="button">Add person</button>
+</header>
+<div id="sync-warning" class="sync-warning" hidden>Sync with Notion has not completed — some changes may not be saved back yet.</div>
+<div id="offline-banner" class="offline-banner" hidden></div>
+
+<main>
+  <div id="chart-viewport">
+    <div id="chart-scale">
+      <div id="chart-content">
+        <svg id="connectors" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </div>
+  <div id="zoom-controls">
+    <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+    <span id="zoom-pct">100%</span>
+    <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+    <button id="zoom-reset" type="button">Reset</button>
+  </div>
+  <section id="system-functions" hidden>
+    <h2>System functions</h2>
+    <ul id="function-list"></ul>
+  </section>
+  <p class="chart-footnote">Gold circle (top right of each box): everyone in that person's whole reporting line. Chip (bottom right): direct reports only. Tap a manager's box to expand or collapse; tap again to open their profile.</p>
+</main>
+
+<section id="profile-view" hidden>
+  <button id="profile-back" type="button">← Back to chart</button>
+  <div id="profile-body"></div>
+  <div class="profile-actions">
+    <button id="profile-edit" type="button">Edit</button>
+    <button id="profile-delete" type="button">Remove</button>
+  </div>
+</section>
+
+<div id="vision-overlay" hidden>
+  <div class="vision-backdrop"></div>
+  <div class="vision-panel" role="dialog" aria-modal="true">
+    <button id="vision-close" type="button" aria-label="Close">✕</button>
+    <h2 id="vision-title"></h2>
+    <p id="vision-text"></p>
+  </div>
+</div>
+
+<div id="editor-modal" class="modal" hidden>
+  <form id="editor-form">
+    <h2 id="editor-title">Edit</h2>
+    <input type="hidden" id="editor-slug">
+    <label>Name <input id="editor-name" required></label>
+    <label>Role <input id="editor-role" required></label>
+    <label>Status <input id="editor-status"></label>
+    <label>Reports to <select id="editor-manager"></select></label>
+    <label id="editor-kind-row">Kind
+      <select id="editor-kind">
+        <option value="person">Person</option>
+        <option value="planned">Planned role</option>
+      </select>
+    </label>
+    <label id="editor-focus-row">Focus <textarea id="editor-focus" rows="2"></textarea></label>
+    <label id="editor-intro-row">Intro <textarea id="editor-intro" rows="3"></textarea></label>
+    <label id="editor-voice-row">Voice <input id="editor-voice"></label>
+    <label id="editor-vision-row">Vision <textarea id="editor-vision" rows="3"></textarea></label>
+    <p id="editor-error" class="error" hidden></p>
+    <div class="modal-actions">
+      <button type="submit" id="editor-save">Save</button>
+      <button type="button" id="editor-cancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div id="confirm-modal" class="modal" hidden>
+  <div class="confirm-box">
+    <p id="confirm-text"></p>
+    <div class="modal-actions">
+      <button type="button" id="confirm-yes">Yes</button>
+      <button type="button" id="confirm-no">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="seed.js"></script>
+<script src="tree.js"></script>
+<script src="layout.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
