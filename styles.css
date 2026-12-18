@@ -211,7 +211,6 @@ button.danger {
 
 /* ---------- Banners ---------- */
 
-.offline-banner,
 .sync-warning {
   padding: 8px 20px;
   background: var(--amber-tint);
@@ -278,6 +277,7 @@ button.danger {
   height: auto;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
@@ -375,7 +375,10 @@ button.danger {
 }
 
 .card-text {
-  flex: 1 1 auto;
+  /* basis 0 (not auto): with flex-wrap on the card, an auto basis uses the
+     unwrapped max-content width and pushes the text onto its own line,
+     orphaning the photo above it. */
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -418,10 +421,21 @@ button.danger {
   text-align: center;
 }
 
+/* Bottom row of a box (spec §7.4/§8.1): holds the Vision tab (left) and
+   the direct-reports chip (right), in flow under the photo/name row. */
+.chip-row {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.chip-row .chip {
+  margin-left: auto;
+}
+
 .chip {
-  position: absolute;
-  right: 6px;
-  bottom: 4px;
   min-height: 20px;
   min-width: 0;
   padding: 1px 8px;
@@ -440,6 +454,8 @@ button.danger {
 
 .vision-tab {
   display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 24px;
   min-width: 0;
   padding: 2px 10px;
@@ -556,6 +572,7 @@ button.danger {
   text-transform: uppercase;
   color: var(--vision);
   margin-bottom: 12px;
+  padding-right: 44px;
 }
 
 .vision-panel .vision-statement,
@@ -567,7 +584,8 @@ button.danger {
 }
 
 .vision-panel .close,
-.vision-panel button.close {
+.vision-panel button.close,
+.vision-panel #vision-close {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -592,21 +610,62 @@ button.danger {
   margin-bottom: 20px;
 }
 
-#profile-view .profile-photo,
-#profile-view .profile-header img {
+#profile-view .profile-photo {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  object-fit: cover;
+  overflow: hidden;
   border: 3px solid var(--line);
   flex: 0 0 auto;
 }
 
-#profile-view .medallion {
-  width: 120px;
-  height: 120px;
+#profile-view .profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#profile-view .profile-photo .medallion {
+  width: 100%;
+  height: 100%;
   font-size: 36px;
-  border-width: 3px;
+  border: 0;
+}
+
+#profile-view .profile-headtext {
+  min-width: 0;
+}
+
+#profile-view .profile-headtext p {
+  margin: 2px 0;
+}
+
+#profile-view .profile-field {
+  margin: 0 0 16px;
+}
+
+#profile-view .profile-field h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+#profile-view .profile-field p {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/* The Vision section ties to the green Vision tab on the box (spec §8.5). */
+#profile-view .vision-field {
+  border-left: 4px solid var(--vision);
+  padding-left: 12px;
+}
+
+#profile-view .vision-field h3 {
+  color: var(--vision);
 }
 
 #profile-view h2 {
