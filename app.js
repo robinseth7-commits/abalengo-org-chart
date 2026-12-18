@@ -103,7 +103,6 @@
       if (!d || !Array.isArray(d.people)) throw new Error("Bad data");
       people = d.people;
       editingEnabled = true;
-      $("offline-banner").hidden = true;
       let t = d.dataAsOf ? new Date(d.dataAsOf) : new Date();
       if (isNaN(t)) t = new Date();
       $("data-stamp").textContent = "Data as of " + t.toLocaleString();
@@ -113,10 +112,10 @@
     } catch (e) {
       people = (window.ORG_SEED || []).map(n => Object.assign({}, n));
       editingEnabled = false;
-      const b = $("offline-banner");
-      b.textContent = "Offline — showing last loaded data. Editing is disabled.";
-      b.hidden = false;
-      $("data-stamp").textContent = "Showing built-in seed data";
+      // Static/read-only mode (e.g. the GitHub Pages viewing copy): the seed
+      // data IS the chart. No "offline" banner and no seed-data stamp — the
+      // page must not look broken (Robin's instruction, 18 Dec 2026).
+      $("data-stamp").textContent = "";
     }
     // Surface data-integrity problems instead of silently dropping nodes
     // (fix by Eve, 15 Dec 2026): validate() errors show in the sync warning.
@@ -131,6 +130,7 @@
     } catch (e) { /* validation must never break loading */ }
     indexPeople();
     $("add-btn").hidden = !editingEnabled;
+    $("refresh-btn").hidden = !editingEnabled;
     renderFunctions();
   }
 
@@ -242,10 +242,19 @@
     card.appendChild(tx);
     card.appendChild(el("span", "badge-cum", T.cumulativeCount(people, slug)));
     const dc = direct(slug);
-    if (dc > 0) {
-      card.appendChild(el("button", "chip", dc + (collapsed.has(slug) ? " ▸" : " ▾")));
+    if (dc > 0 || n.vision) {
+      // Bottom chip row (spec §7.4 + §8.1: the Vision tab lives "in its chip
+      // row"). In flow, under the photo/name row — so the tab always gets its
+      // natural width and the chip can never overlap the role text. (Fix,
+      // 18 Dec 2026: the tab was an in-flow item of the main flex row and got
+      // squeezed to ~31px, spilling the word "Vision" out of its green box.)
+      const row = el("div", "chip-row");
+      if (n.vision) row.appendChild(el("button", "vision-tab", "Vision"));
+      if (dc > 0) {
+        row.appendChild(el("button", "chip", dc + (collapsed.has(slug) ? " ▸" : " ▾")));
+      }
+      card.appendChild(row);
     }
-    if (n.vision) card.appendChild(el("button", "vision-tab", "Vision"));
     return card;
   }
 
@@ -409,8 +418,8 @@
     b.dataset.slug = n.slug;
     return b;
   }
-  function field(label, child) {
-    const d = el("div", "profile-field");
+  function field(label, child, cls) {
+    const d = el("div", "profile-field" + (cls ? " " + cls : ""));
     d.appendChild(el("h3", "", label));
     d.appendChild(typeof child === "string" ? el("p", "", child) : child);
     return d;
@@ -430,12 +439,20 @@
     profileView.hidden = false;
     const body = $("profile-body");
     body.textContent = "";
+    // Header row (photo + name/role/status) — the .profile-header wrapper is
+    // what the profile CSS was written for; without it the photo <img> had no
+    // sizing rule at all and rendered at natural size (1600px) over the text
+    // (fix, 18 Dec 2026).
+    const header = el("div", "profile-header");
     const ph = el("div", "profile-photo");
     ph.appendChild(photoEl(n));
-    body.appendChild(ph);
-    body.appendChild(el("h2", "", n.name));
-    body.appendChild(el("p", "profile-role", n.role));
-    if (n.status) body.appendChild(el("p", "profile-status", "Status: " + n.status));
+    header.appendChild(ph);
+    const htx = el("div", "profile-headtext");
+    htx.appendChild(el("h2", "", n.name));
+    htx.appendChild(el("p", "profile-role", n.role));
+    if (n.status) htx.appendChild(el("p", "profile-status", "Status: " + n.status));
+    header.appendChild(htx);
+    body.appendChild(header);
 
     const boss = n.reportsTo && bySlug[n.reportsTo];
     body.appendChild(field("Reports to", boss ? linkList([boss]) : "None (top of chart)"));
@@ -449,7 +466,7 @@
     if (has(n, "focus") && n.focus) body.appendChild(field("Focus", n.focus));
     if (has(n, "intro") && n.intro) body.appendChild(field("Intro", n.intro));
     if (has(n, "voice") && n.voice) body.appendChild(field("Voice", n.voice));
-    if (n.vision) body.appendChild(field("Vision", n.vision));
+    if (n.vision) body.appendChild(field("Vision", n.vision, "vision-field"));
     if (slug === "abalengo-group") {
       const members = Array.from(T.abalengoMembers(people) || []).map(nodeOf)
         .filter(m => m && m.slug !== slug);
